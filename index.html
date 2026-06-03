@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bass Creator Studio</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark">B</span>
+          <div>
+            <p class="brand-title">Bass Creator Studio</p>
+            <p class="brand-subtitle">Practice to Publish</p>
+          </div>
+        </div>
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="nav-button is-active" data-view="dashboard">Dashboard</button>
+          <button class="nav-button" data-view="logs">Practice Logs</button>
+          <button class="nav-button" data-view="ideas">Ideas</button>
+          <button class="nav-button" data-view="board">Production Board</button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="ghost-button" id="resetSampleButton" type="button">Reset Sample</button>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">ベース初心者チャンネル運営</p>
+            <h1 id="viewTitle">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="secondary-button" id="openLogFormButton" type="button">New Log</button>
+            <button class="primary-button" id="openIdeaFormButton" type="button">New Idea</button>
+          </div>
+        </header>
+
+        <section class="view is-active" id="dashboardView" aria-labelledby="viewTitle">
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>今週の練習</h2>
+                <button class="text-button" data-switch-view="logs" type="button">View all</button>
+              </div>
+              <div class="stack-list" id="recentLogs"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>次の投稿候補</h2>
+                <button class="text-button" data-switch-view="ideas" type="button">View all</button>
+              </div>
+              <div class="stack-list" id="nextIdeas"></div>
+            </section>
+            <section class="panel wide-panel">
+              <div class="panel-heading">
+                <h2>制作中動画</h2>
+                <button class="text-button" data-switch-view="board" type="button">Open board</button>
+              </div>
+              <div class="mini-board" id="dashboardBoard"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="logsView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <label class="field small-field">
+              <span>難易度</span>
+              <select id="logDifficultyFilter"></select>
+            </label>
+            <label class="field search-field">
+              <span>曲名検索</span>
+              <input id="logSearchInput" type="search" placeholder="例: 丸の内サディスティック">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日付</th>
+                  <th>テーマ</th>
+                  <th>曲名</th>
+                  <th>BPM</th>
+                  <th>難易度</th>
+                  <th>時間</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="ideasView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <label class="field small-field">
+              <span>タイプ</span>
+              <select id="ideaTypeFilter"></select>
+            </label>
+            <label class="field small-field">
+              <span>ステータス</span>
+              <select id="ideaStatusFilter"></select>
+            </label>
+            <label class="field search-field">
+              <span>キーワード</span>
+              <input id="ideaSearchInput" type="search" placeholder="タイトル、曲名、テーマ">
+            </label>
+          </div>
+          <div class="cards-grid" id="ideasGrid"></div>
+        </section>
+
+        <section class="view" id="boardView" aria-labelledby="viewTitle">
+          <div class="board" id="productionBoard"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="logModal">
+      <form method="dialog" class="modal-card" id="logForm">
+        <div class="modal-heading">
+          <h2 id="logModalTitle">Practice Log</h2>
+          <button class="icon-button" value="cancel" aria-label="Close" type="submit">x</button>
+        </div>
+        <input type="hidden" id="logId">
+        <div class="form-grid">
+          <label class="field">
+            <span>練習日</span>
+            <input id="logDate" type="date" required>
+          </label>
+          <label class="field">
+            <span>練習テーマ</span>
+            <input id="logTitle" type="text" required>
+          </label>
+          <label class="field">
+            <span>曲名</span>
+            <input id="logSongName" type="text">
+          </label>
+          <label class="field">
+            <span>BPM</span>
+            <input id="logBpm" type="number" min="40" max="240">
+          </label>
+          <label class="field">
+            <span>難易度</span>
+            <select id="logDifficulty"></select>
+          </label>
+          <label class="field">
+            <span>練習時間</span>
+            <input id="logPracticeMinutes" type="number" min="0" max="600">
+          </label>
+          <label class="field full-field">
+            <span>できたこと</span>
+            <textarea id="logWhatWentWell"></textarea>
+          </label>
+          <label class="field full-field">
+            <span>できなかったこと</span>
+            <textarea id="logWhatWasHard"></textarea>
+          </label>
+          <label class="field full-field">
+            <span>気づき</span>
+            <textarea id="logInsight"></textarea>
+          </label>
+          <label class="field full-field">
+            <span>次回やること</span>
+            <textarea id="logNextAction"></textarea>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="danger-button" id="deleteLogButton" type="button">Delete</button>
+          <div>
+            <button class="secondary-button" value="cancel" type="submit">Cancel</button>
+            <button class="primary-button" id="saveLogButton" type="button">Save</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal idea-dialog" id="ideaModal">
+      <form method="dialog" class="modal-card large-modal" id="ideaForm">
+        <div class="modal-heading">
+          <h2 id="ideaModalTitle">Video Detail</h2>
+          <button class="icon-button" value="cancel" aria-label="Close" type="submit">x</button>
+        </div>
+        <input type="hidden" id="ideaId">
+        <div class="modal-tabs" role="tablist" aria-label="Video detail sections">
+          <button class="modal-tab is-active" data-idea-tab="basic" role="tab" aria-selected="true" type="button">基本情報</button>
+          <button class="modal-tab" data-idea-tab="publishing" role="tab" aria-selected="false" type="button">投稿準備</button>
+          <button class="modal-tab" data-idea-tab="review" role="tab" aria-selected="false" type="button">振り返り</button>
+        </div>
+        <div class="detail-layout">
+          <section class="detail-section is-active" data-idea-panel="basic" role="tabpanel">
+            <h3>基本情報</h3>
+            <div class="form-grid">
+              <label class="field full-field">
+                <span>動画タイトル案</span>
+                <input id="ideaTitle" type="text" required>
+              </label>
+              <label class="field full-field">
+                <span>動画テーマ</span>
+                <input id="ideaTheme" type="text">
+              </label>
+              <label class="field">
+                <span>曲名</span>
+                <input id="ideaSongName" type="text">
+              </label>
+              <label class="field">
+                <span>BPM</span>
+                <input id="ideaBpm" type="number" min="40" max="240">
+              </label>
+              <label class="field">
+                <span>難易度</span>
+                <select id="ideaDifficulty"></select>
+              </label>
+              <label class="field">
+                <span>タイプ</span>
+                <select id="ideaType"></select>
+              </label>
+              <label class="field">
+                <span>優先度</span>
+                <select id="ideaPriority"></select>
+              </label>
+              <label class="field">
+                <span>ステータス</span>
+                <select id="ideaStatus"></select>
+              </label>
+              <label class="field">
+                <span>予定公開日</span>
+                <input id="ideaPlannedPublishDate" type="date">
+              </label>
+              <label class="field">
+                <span>関連ログ</span>
+                <select id="ideaRelatedLogs" multiple size="4"></select>
+              </label>
+              <label class="field full-field">
+                <span>メモ</span>
+                <textarea id="ideaMemo"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="detail-section" data-idea-panel="publishing" role="tabpanel">
+            <h3>投稿準備</h3>
+            <div class="form-grid">
+              <label class="field full-field">
+                <span>メインタイトル</span>
+                <input id="publishMainTitle" type="text">
+              </label>
+              <label class="field full-field">
+                <span>概要欄</span>
+                <textarea id="publishDescription"></textarea>
+              </label>
+              <label class="field">
+                <span>ハッシュタグ</span>
+                <input id="publishHashtags" type="text">
+              </label>
+              <label class="field">
+                <span>YouTubeタグ</span>
+                <input id="publishYoutubeTags" type="text">
+              </label>
+              <label class="field full-field">
+                <span>固定コメント案</span>
+                <textarea id="publishPinnedComment"></textarea>
+              </label>
+              <label class="field full-field">
+                <span>サムネイルメモ</span>
+                <textarea id="publishThumbnailMemo"></textarea>
+              </label>
+            </div>
+            <div class="checklist" id="publishChecklist"></div>
+          </section>
+
+          <section class="detail-section" data-idea-panel="review" role="tabpanel">
+            <h3>公開後の振り返り</h3>
+            <div class="form-grid">
+              <label class="field">
+                <span>公開日</span>
+                <input id="reviewPublishedAt" type="date">
+              </label>
+              <label class="field">
+                <span>再生数</span>
+                <input id="reviewViews" type="number" min="0">
+              </label>
+              <label class="field">
+                <span>高評価数</span>
+                <input id="reviewLikes" type="number" min="0">
+              </label>
+              <label class="field">
+                <span>コメント数</span>
+                <input id="reviewComments" type="number" min="0">
+              </label>
+              <label class="field full-field">
+                <span>視聴者の反応</span>
+                <textarea id="reviewAudienceReaction"></textarea>
+              </label>
+              <label class="field full-field">
+                <span>よかった点</span>
+                <textarea id="reviewGoodPoint"></textarea>
+              </label>
+              <label class="field full-field">
+                <span>改善点</span>
+                <textarea id="reviewImprovementPoint"></textarea>
+              </label>
+              <label class="field full-field">
+                <span>次回に活かすこと</span>
+                <textarea id="reviewNextAction"></textarea>
+              </label>
+            </div>
+          </section>
+        </div>
+        <div class="modal-actions">
+          <button class="danger-button" id="deleteIdeaButton" type="button">Delete</button>
+          <div>
+            <button class="secondary-button" value="cancel" type="submit">Cancel</button>
+            <button class="primary-button" id="saveIdeaButton" type="button">Save</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
