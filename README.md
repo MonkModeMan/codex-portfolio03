@@ -15,6 +15,24 @@ Open:
 http://127.0.0.1:4182/
 ```
 
+## Screenshots
+
+### Dashboard
+
+![Dashboard](screenshot/dashboard.png)
+
+### Practice Logs
+
+![Practice Logs](screenshot/practice%20logs.png)
+
+### Ideas
+
+![Ideas](screenshot/ideas.png)
+
+### Production Board
+
+![Production Board](screenshot/prodction%20board.png)
+
 ## Local Auto Start
 
 To start the app automatically when Windows logs in, use:
